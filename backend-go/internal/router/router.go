@@ -26,6 +26,8 @@ type Handlers struct {
 	Prioridad     *handlers.PrioridadHandler
 	Estado        *handlers.EstadoHandler
 	Estadisticas  *handlers.EstadisticasHandler
+	Apoyo         *handlers.ApoyoHandler
+	Eliminacion   *handlers.EliminacionHandler
 }
 
 // Seguridad agrupa la configuración de los middlewares de seguridad (HU 09.1).
@@ -80,6 +82,8 @@ func New(log *slog.Logger, tokens *auth.TokenManager, h Handlers, seg Seguridad)
 	registerPrioridadRoutes(v1, h.Prioridad, requireAuth)
 	registerEstadoRoutes(v1, h.Estado, requireAuth)
 	registerEstadisticasRoutes(v1, h.Estadisticas, requireAuth)
+	registerApoyoRoutes(v1, h.Apoyo, requireAuth)
+	registerEliminacionRoutes(v1, h.Eliminacion, requireAuth)
 	registerDocsRoutes(r)
 	return r
 }

@@ -4,7 +4,8 @@
 
 URBIA recibe reportes ciudadanos geolocalizados con foto (baches, basura y otras incidencias),
 sugiere la categoría con un modelo de visión por computadora y permite a los administradores
-darles seguimiento. MVP para la Feria de Proyectos TecNM Celaya 2026.
+darles seguimiento. Los vecinos pueden confirmar un problema ya reportado con
+**"Yo también lo vi"** en lugar de duplicarlo, y esos apoyos suben su prioridad. MVP para la Feria de Proyectos TecNM Celaya 2026.
 
 ## Arquitectura
 
@@ -42,6 +43,8 @@ curl.exe http://localhost:8080/api/v1/health
 | Red local y feria | [deployments/feria.md](deployments/feria.md) |
 | Seguridad | [docs/backend/seguridad.md](docs/backend/seguridad.md) |
 | Modelo de datos | [docs/base-de-datos/modelo-er.md](docs/base-de-datos/modelo-er.md) |
+| Apoyos ciudadanos "Yo también lo vi" | [docs/backend/apoyos.md](docs/backend/apoyos.md) |
+| Eliminar reportes (borrado lógico con RLS) | [docs/backend/eliminacion.md](docs/backend/eliminacion.md) |
 | Modelo de IA | [docs/vision/modelo.md](docs/vision/modelo.md) |
 | Contrato gRPC | [docs/vision/contrato-grpc.md](docs/vision/contrato-grpc.md) |
 | Funcionalidad por historia de usuario | `docs/backend/` y `docs/vision/` |

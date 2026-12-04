@@ -169,10 +169,13 @@ func (e Estado) PermiteCalcularPrioridad() bool {
 // DatosPrioridad son las entradas reales del cálculo.
 type DatosPrioridad struct {
 	Evaluacion EvaluacionAdmin
-	// Recurrencias: reportes de OTROS ciudadanos con la misma categoría confirmada,
-	// cerca y en la misma ventana de tiempo. nil si no se puede verificar.
-	Recurrencias         *int
-	IDsRecurrentes       []int64
+	// Recurrencias: ciudadanos DISTINTOS del autor que confirman el problema:
+	// reportaron cerca con la misma categoría y en la misma ventana de tiempo, o lo
+	// apoyaron con "Yo también lo vi" (HU 12.1). nil si no se puede verificar.
+	Recurrencias   *int
+	IDsRecurrentes []int64
+	// Apoyos: cuántas de las Recurrencias vienen de apoyos (y no de otro reporte cercano).
+	Apoyos               int
 	RadioM               int
 	VentanaDias          int
 	DiasAntiguedad       float64
@@ -310,12 +313,18 @@ func factorRecurrencia(cfg ConfigPrioridad, d DatosPrioridad) Factor {
 	if ids == nil {
 		ids = []int64{}
 	}
+	apoyos := min(max(d.Apoyos, 0), n)
+	reportes := n - apoyos
 	f.Detalle = map[string]any{
-		"reportes": n, "ids_reportes": ids, "radio_m": d.RadioM,
-		"ventana_dias": d.VentanaDias, "maximo": cfg.RecurrenciaMaxima,
+		"ciudadanos": n, "reportes": reportes, "apoyos": apoyos, "ids_reportes": ids,
+		"radio_m": d.RadioM, "ventana_dias": d.VentanaDias, "maximo": cfg.RecurrenciaMaxima,
 	}
 	f.Explicacion = fmt.Sprintf("%d reporte(s) de otros ciudadanos con la misma categoría confirmada "+
-		"a ≤ %d m y ≤ %d días (con %d o más vale el máximo).", n, d.RadioM, d.VentanaDias, cfg.RecurrenciaMaxima)
+		"a ≤ %d m y ≤ %d días", reportes, d.RadioM, d.VentanaDias)
+	if apoyos > 0 {
+		f.Explicacion += fmt.Sprintf(", más %d apoyo(s) \"Yo también lo vi\"", apoyos)
+	}
+	f.Explicacion += fmt.Sprintf(" (con %d o más vale el máximo).", cfg.RecurrenciaMaxima)
 	return f
 }
 

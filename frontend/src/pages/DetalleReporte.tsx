@@ -5,6 +5,8 @@ import { useReporte } from '../api/consultas'
 import type { HistorialEstado } from '../api/tipos'
 import { useEsAdmin } from '../auth/useSesion'
 import { AvanceEstado } from '../components/AvanceEstado'
+import { TarjetaApoyos } from '../components/Apoyos'
+import { EliminarReporte } from '../components/EliminarReporte'
 import { FotoProtegida } from '../components/FotoProtegida'
 import { MapaPunto } from '../components/mapa'
 import { Aviso, Cargando, Dato, IconoCategoria, MensajeError } from '../components/ui'
@@ -64,10 +66,15 @@ export function DetalleReporte() {
             Folio {r.id_reporte}. Recibido el {fechaHora(r.fecha_creacion)}, última actualización {haceCuanto(r.fecha_actualizacion)}.
           </p>
         </div>
+        <EliminarReporte reporte={r} esAdmin={esAdmin} />
       </header>
 
       <div className="hoja mb-6 px-4 py-5 sm:px-8">
         <AvanceEstado estado={r.estado} />
+      </div>
+
+      <div className="mb-6">
+        <TarjetaApoyos reporte={r} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">

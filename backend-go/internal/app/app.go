@@ -73,7 +73,10 @@ func NuevoRouter(d Dependencias) (*gin.Engine, error) {
 	clasificacionRepo := repositories.NewClasificacionRepository(d.Pool)
 	clasificacionSvc := services.NewClasificacionService(clasificacionRepo, deteccionRepo, categoriaRepo, log)
 	consultaRepo := repositories.NewConsultaReporteRepository(d.Pool)
-	consultaSvc := services.NewConsultaReporteService(consultaRepo, log)
+	apoyoRepo := repositories.NewApoyoRepository(d.Pool)
+	apoyoSvc := services.NewApoyoService(apoyoRepo, log)
+	eliminacionSvc := services.NewEliminacionService(repositories.NewEliminacionRepository(d.Pool), log)
+	consultaSvc := services.NewConsultaReporteService(consultaRepo, apoyoRepo, log)
 	cercanosRepo := repositories.NewCercanosRepository(d.Pool)
 	cercanosSvc := services.NewCercanosService(cercanosRepo, d.Cercania, log)
 	prioridadRepo := repositories.NewPrioridadRepository(d.Pool)
@@ -95,5 +98,7 @@ func NuevoRouter(d Dependencias) (*gin.Engine, error) {
 		Prioridad:     handlers.NewPrioridadHandler(prioridadSvc),
 		Estado:        handlers.NewEstadoHandler(estadoSvc),
 		Estadisticas:  handlers.NewEstadisticasHandler(estadisticasSvc),
+		Apoyo:         handlers.NewApoyoHandler(apoyoSvc),
+		Eliminacion:   handlers.NewEliminacionHandler(eliminacionSvc),
 	}, d.Seguridad), nil
 }

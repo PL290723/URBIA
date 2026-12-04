@@ -16,6 +16,8 @@ import {
 } from '../../components/ui'
 import { CATEGORIAS, ESTADOS, ESTADO_INFO, nombreCategoria } from '../../lib/catalogos'
 import { fechaHora, haceCuanto } from '../../lib/formato'
+import { ContadorApoyos } from '../../components/Apoyos'
+import { AvisoDeNavegacion } from '../../components/EliminarReporte'
 
 export function AdminReportes() {
   const [params, setParams] = useSearchParams()
@@ -56,6 +58,7 @@ export function AdminReportes() {
         titulo="Reportes"
         subtitulo={data ? `${data.paginacion.total} ${hayFiltros ? 'con estos filtros' : 'en total'}` : 'Bandeja de reportes ciudadanos'}
       />
+      <AvisoDeNavegacion />
 
       {/* Filtros: una sola franja */}
       <div className="mb-5 flex flex-wrap items-end gap-x-4 gap-y-3">
@@ -123,6 +126,9 @@ export function AdminReportes() {
                   <th className="py-3 pr-3 pl-5 font-medium">Problema</th>
                   <th className="px-3 py-3 font-medium">Estado</th>
                   <th className="px-3 py-3 font-medium">Prioridad</th>
+                  <th className="px-3 py-3 font-medium" title="Ciudadanos que dijeron «Yo también lo vi»">
+                    Apoyos
+                  </th>
                   <th className="px-3 py-3 font-medium">Reportó</th>
                   <th className="px-3 py-3 text-right font-medium">Recibido</th>
                   <th className="w-10" />
@@ -158,6 +164,9 @@ export function AdminReportes() {
                     <td className="px-3 py-3">
                       <InsigniaPrioridad nivel={r.administrativo?.prioridad} />
                     </td>
+                    <td className="px-3 py-3">
+                      {r.apoyos > 0 ? <ContadorApoyos apoyos={r.apoyos} /> : <span className="text-gris-claro">0</span>}
+                    </td>
                     <td className="max-w-40 truncate px-3 py-3 text-gris">{r.administrativo?.autor.nombre ?? 'Sin dato'}</td>
                     <td className="px-3 py-3 text-right whitespace-nowrap text-gris" title={fechaHora(r.fecha_creacion)}>
                       {haceCuanto(r.fecha_creacion)}
@@ -184,7 +193,10 @@ export function AdminReportes() {
                     </div>
                     <p className="mt-0.5 line-clamp-1 text-sm text-gris">{r.descripcion}</p>
                     <div className="mt-1.5 flex items-center justify-between gap-2">
-                      <InsigniaEstado estado={r.estado} />
+                      <span className="flex items-center gap-2">
+                        <InsigniaEstado estado={r.estado} />
+                        <ContadorApoyos apoyos={r.apoyos} />
+                      </span>
                       <span className="text-xs text-gris">{haceCuanto(r.fecha_creacion)}</span>
                     </div>
                   </div>

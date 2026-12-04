@@ -203,7 +203,19 @@ export interface paths {
         get: operations["detalleReporte"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Eliminar un reporte
+         * @description **Borrado lógico:** el reporte deja de aparecer en toda la API (listado, detalle,
+         *     mapa, fotos, estadísticas, duplicados, prioridad y apoyos), pero su fila y su
+         *     historial de estados se conservan para auditoría. No se puede deshacer desde la API.
+         *
+         *     - Un ciudadano solo elimina **sus propios** reportes (`403` en los ajenos).
+         *     - Un administrador elimina **cualquier** reporte.
+         *     - Un reporte ya eliminado responde `404`.
+         *
+         *     **Permisos:** el autor (`ciudadano`) o un `administrador`.
+         */
+        delete: operations["eliminarReporte"];
         options?: never;
         head?: never;
         patch?: never;
@@ -228,6 +240,42 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reportes/{id}/apoyo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apoyar un reporte ("Yo también lo vi")
+         * @description Un ciudadano confirma que el problema que reportó **otra persona** sigue ahí, en lugar
+         *     de crear un reporte duplicado. Cada ciudadano apoya una sola vez cada reporte
+         *     (idempotente: repetir la llamada no suma). Los apoyos cuentan en el factor
+         *     `recurrencia_verificada` de la prioridad.
+         *
+         *     - `201` si se agregó el apoyo · `200` si ya lo apoyaba (`cambio: false`).
+         *     - `403` si es su propio reporte · `409` si el reporte ya está `resuelto`.
+         *     - La respuesta solo trae conteos: nunca dice quiénes apoyaron.
+         *
+         *     **Permisos:** solo `ciudadano`.
+         */
+        post: operations["apoyarReporte"];
+        /**
+         * Retirar mi apoyo
+         * @description Quita el apoyo de quien llama. Idempotente: `200` aunque no lo apoyara (`cambio: false`).
+         *     Mismas reglas que `POST`: no aplica a reportes propios ni resueltos.
+         *
+         *     **Permisos:** solo `ciudadano`.
+         */
+        delete: operations["retirarApoyo"];
         options?: never;
         head?: never;
         patch?: never;
@@ -738,6 +786,11 @@ export interface components {
             es_propio: boolean;
             /**
              * Format: int64
+             * @description Ciudadanos que apoyan el reporte ("Yo también lo vi"). Solo el total.
+             */
+            apoyos: number;
+            /**
+             * Format: int64
              * @description Solo para el autor o un administrador.
              */
             id_foto?: number;
@@ -755,10 +808,42 @@ export interface components {
             /** Format: date-time */
             fecha_actualizacion: string;
             es_propio: boolean;
+            /**
+             * Format: int64
+             * @description Ciudadanos que apoyan el reporte ("Yo también lo vi"). Solo el total.
+             */
+            apoyos: number;
+            /** @description Si quien consulta ya lo apoya. */
+            apoyado_por_mi: boolean;
+            /** @description `true` solo para un ciudadano que no es el autor, con el reporte sin resolver. */
+            puede_apoyar: boolean;
             foto?: components["schemas"]["FotoVista"];
             sugerencia?: components["schemas"]["SugerenciaVista"];
             historial?: components["schemas"]["HistorialEstado"][];
             administrativo?: components["schemas"]["DatosAdministrativos"];
+        };
+        ReporteEliminado: {
+            /** Format: int64 */
+            id_reporte: number;
+            /** Format: date-time */
+            eliminado_en: string;
+            /**
+             * Format: int64
+             * @description Usuario que lo eliminó.
+             */
+            eliminado_por: number;
+        };
+        ApoyoReporte: {
+            /** Format: int64 */
+            id_reporte: number;
+            /**
+             * Format: int64
+             * @description Total de ciudadanos que lo apoyan.
+             */
+            apoyos: number;
+            apoyado_por_mi: boolean;
+            /** @description `false` si ya estaba así (la operación es idempotente). */
+            cambio: boolean;
         };
         Paginacion: {
             pagina: number;
@@ -1674,6 +1759,48 @@ export interface operations {
             500: components["responses"]["ErrorInterno"];
         };
     };
+    eliminarReporte: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id del reporte (entero positivo). */
+                id: components["parameters"]["IDReporte"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reporte eliminado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "data": {
+                     *         "id_reporte": 12,
+                     *         "eliminado_en": "2026-12-04T17:00:00Z",
+                     *         "eliminado_por": 3
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: components["schemas"]["ReporteEliminado"];
+                    };
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["NoAutorizado"];
+            403: components["responses"]["Prohibido"];
+            404: components["responses"]["NoEncontrado"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
     historialReporte: {
         parameters: {
             query?: never;
@@ -1736,6 +1863,132 @@ export interface operations {
             401: components["responses"]["NoAutorizado"];
             403: components["responses"]["Prohibido"];
             404: components["responses"]["NoEncontrado"];
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    apoyarReporte: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id del reporte (entero positivo). */
+                id: components["parameters"]["IDReporte"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ya lo apoyaba; no cambió nada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: components["schemas"]["ApoyoReporte"];
+                    };
+                };
+            };
+            /** @description Apoyo agregado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "data": {
+                     *         "id_reporte": 12,
+                     *         "apoyos": 3,
+                     *         "apoyado_por_mi": true,
+                     *         "cambio": true
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: components["schemas"]["ApoyoReporte"];
+                    };
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["NoAutorizado"];
+            403: components["responses"]["Prohibido"];
+            404: components["responses"]["NoEncontrado"];
+            /** @description El reporte ya está resuelto. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "CONFLICTO",
+                     *         "message": "Este reporte ya está resuelto; no necesita más apoyos"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            500: components["responses"]["ErrorInterno"];
+        };
+    };
+    retirarApoyo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id del reporte (entero positivo). */
+                id: components["parameters"]["IDReporte"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Apoyo retirado (o no existía). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "data": {
+                     *         "id_reporte": 12,
+                     *         "apoyos": 2,
+                     *         "apoyado_por_mi": false,
+                     *         "cambio": true
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: components["schemas"]["ApoyoReporte"];
+                    };
+                };
+            };
+            400: components["responses"]["SolicitudInvalida"];
+            401: components["responses"]["NoAutorizado"];
+            403: components["responses"]["Prohibido"];
+            404: components["responses"]["NoEncontrado"];
+            /** @description El reporte ya está resuelto. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
             500: components["responses"]["ErrorInterno"];
         };
     };

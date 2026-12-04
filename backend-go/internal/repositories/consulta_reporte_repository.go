@@ -28,6 +28,7 @@ const selectReporte = `
 	       r.descripcion, r.id_categoria, c.nombre, r.origen_categoria,
 	       ST_Y(r.ubicacion), ST_X(r.ubicacion), r.origen_ubicacion, r.precision_m::float8,
 	       r.fecha_creacion, r.fecha_actualizacion,
+	       (SELECT count(*) FROM apoyo_reporte ap WHERE ap.id_reporte = r.id_reporte),
 	       f.id_archivo, f.mime, f.tamano, f.fecha_subida
 	FROM reporte r
 	JOIN usuario u ON u.id_usuario = r.id_usuario
@@ -51,7 +52,7 @@ func scanReporte(row pgx.Row) (*models.FilaReporte, error) {
 	err := row.Scan(&f.ID, &f.IDUsuario, &f.NombreAutor, &f.CorreoAutor, &estado, &f.Prioridad,
 		&f.Descripcion, &idCategoria, &nombreCategoria, &f.OrigenCategoria,
 		&f.Latitud, &f.Longitud, &f.OrigenUbicacion, &f.PrecisionM,
-		&f.FechaCreacion, &f.FechaActualizacion,
+		&f.FechaCreacion, &f.FechaActualizacion, &f.Apoyos,
 		&idFoto, &mimeFoto, &tamanoFoto, &fechaFoto)
 	if err != nil {
 		return nil, err

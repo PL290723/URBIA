@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import { Camera, ChevronRight, ClipboardList } from 'lucide-react'
 import { useReportes } from '../api/consultas'
 import type { Estado, ReporteResumen } from '../api/tipos'
+import { ContadorApoyos } from '../components/Apoyos'
+import { AvisoDeNavegacion } from '../components/EliminarReporte'
 import { FotoProtegida } from '../components/FotoProtegida'
 import { Cargando, Encabezado, IconoCategoria, InsigniaEstado, MensajeError, Paginador, Vacio } from '../components/ui'
 import { ESTADOS, ESTADO_INFO, nombreCategoria } from '../lib/catalogos'
@@ -23,6 +25,7 @@ export function FilaReporte({ r }: { r: ReporteResumen }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="font-semibold">{nombreCategoria(r.categoria)}</p>
           <InsigniaEstado estado={r.estado} />
+          <ContadorApoyos apoyos={r.apoyos} />
         </div>
         <p className="mt-1 line-clamp-2 text-sm text-gris">{r.descripcion}</p>
         <p className="mt-1 text-xs text-gris-claro">
@@ -47,6 +50,7 @@ export function MisReportes() {
   return (
     <div className="mx-auto max-w-3xl">
       <Encabezado titulo="Mis reportes" subtitulo="El avance de cada problema que reportaste." />
+      <AvisoDeNavegacion />
 
       {/* Pestañas por estado */}
       <div className="-mx-4 mb-4 overflow-x-auto border-b border-linea px-4 [scrollbar-width:none]">
