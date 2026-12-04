@@ -41,7 +41,7 @@ propio administrador declaró, no valores inventados).
 |---|---|---|---|---|
 | `gravedad_observable` | 0.40 | Evaluación del administrador (1-5) al revisar la evidencia | `(n − 1) / 4` | No disponible |
 | `afectacion_estimada` | 0.30 | Evaluación del administrador (1-5) **con justificación** | `(n − 1) / 4` | No disponible |
-| `recurrencia_verificada` | 0.20 | PostGIS: reportes de **otros ciudadanos**, misma categoría confirmada, a ≤ `DUPLICADOS_RADIO_M` y ± `DUPLICADOS_VENTANA_DIAS` (HU 06.5) | `min(n, 4) / 4` | No verificable si el reporte no tiene categoría |
+| `recurrencia_verificada` | 0.20 | Ciudadanos distintos del autor: reportes de **otros ciudadanos** (PostGIS, misma categoría confirmada, a ≤ `DUPLICADOS_RADIO_M` y ± `DUPLICADOS_VENTANA_DIAS`, HU 06.5) **más** apoyos "Yo también lo vi" ([apoyos.md](apoyos.md), HU 12.1) | `min(n, 4) / 4` | No verificable si el reporte no tiene categoría |
 | `antiguedad` | 0.10 | `reporte.fecha_creacion` | `min(días, 30) / 30` | Siempre disponible |
 
 ```
@@ -101,7 +101,7 @@ Migración `00008_calculo_prioridad.sql`:
 en `vigencia.motivos`:
 
 - cambió la categoría del reporte (HU 06.3),
-- cambió la recurrencia verificada (llegaron reportes cercanos, HU 06.5),
+- cambió la recurrencia verificada (llegaron reportes cercanos, HU 06.5, o apoyos, HU 12.1),
 - con la antigüedad actual el nivel pasaría a otro,
 - cambió la versión de la fórmula.
 

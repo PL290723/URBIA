@@ -37,6 +37,8 @@ export type FactorPrioridad = S['FactorPrioridad']
 export type ReportesCercanos = S['ReportesCercanos']
 export type Coincidencia = S['Coincidencia']
 export type Estadisticas = S['Estadisticas']
+export type ApoyoReporte = S['ApoyoReporte']
+export type ReporteEliminado = S['ReporteEliminado']
 
 export type ErrorDetalle = S['ErrorDetalle']
 export type CodigoError = S['CodigoError']

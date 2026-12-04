@@ -23,6 +23,7 @@ type FilaReporte struct {
 	PrecisionM         *float64
 	FechaCreacion      time.Time
 	FechaActualizacion time.Time
+	Apoyos             int64             // ciudadanos que apoyan el reporte (HU 12.1)
 	Foto               *Archivo          // foto original más reciente
 	Deteccion          *Deteccion        // última detección de la IA (solo en el detalle)
 	CategoriaSugerida  *Categoria        // categoría activa que corresponde a la clase detectada
@@ -117,6 +118,7 @@ type ReporteResumen struct {
 	Ubicacion     UbicacionVista        `json:"ubicacion"`
 	FechaCreacion time.Time             `json:"fecha_creacion"`
 	EsPropio      bool                  `json:"es_propio"`
+	Apoyos        int64                 `json:"apoyos"`                   // "Yo también lo vi" (HU 12.1): solo el total
 	IDFoto        *int64                `json:"id_foto,omitempty"`        // autor o administrador
 	Admin         *DatosAdministrativos `json:"administrativo,omitempty"` // administrador
 }
@@ -131,6 +133,9 @@ type ReporteDetalle struct {
 	FechaCreacion      time.Time             `json:"fecha_creacion"`
 	FechaActualizacion time.Time             `json:"fecha_actualizacion"`
 	EsPropio           bool                  `json:"es_propio"`
+	Apoyos             int64                 `json:"apoyos"`               // total de ciudadanos que lo apoyan (HU 12.1)
+	ApoyadoPorMi       bool                  `json:"apoyado_por_mi"`       // quien consulta lo apoya
+	PuedeApoyar        bool                  `json:"puede_apoyar"`         // ciudadano, reporte ajeno y abierto
 	Foto               *FotoVista            `json:"foto,omitempty"`       // autor o administrador
 	Sugerencia         *SugerenciaVista      `json:"sugerencia,omitempty"` // autor o administrador
 	Historial          []HistorialEstado     `json:"historial,omitempty"`  // autor o administrador

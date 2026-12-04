@@ -154,7 +154,13 @@ func (s *PrioridadService) evaluar(ctx context.Context, rep *models.ReportePrior
 		if err != nil {
 			return nil, err
 		}
-		datos.Recurrencias, datos.IDsRecurrentes = &n, ids
+		// "Yo también lo vi" (HU 12.1): los apoyos también confirman que el problema existe.
+		apoyos, err := s.repo.ApoyosRecurrentes(ctx, rep.ID, s.cercania.RadioM, s.cercania.VentanaDias)
+		if err != nil {
+			return nil, err
+		}
+		n += apoyos
+		datos.Recurrencias, datos.IDsRecurrentes, datos.Apoyos = &n, ids, apoyos
 	}
 	return armarCalculo(rep.ID, datos, idCategoria, s.cfg), nil
 }

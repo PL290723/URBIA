@@ -65,7 +65,7 @@ listan todos juntos al arrancar.
 - Una inferencia a la vez (Ultralytics no es *thread-safe*); suficiente para la demo.
 
 **Datos y operación**
-- Borrar un reporte no borra sus fotos del disco (ver [docs/backend/almacenamiento.md](backend/almacenamiento.md)).
+- Eliminar un reporte es un borrado lógico: sus datos, historial y fotos se conservan en la base y en el disco (ver [docs/backend/eliminacion.md](backend/eliminacion.md)).
 - Pesos de la fórmula de prioridad provisionales (`v1-provisional`).
 - Una sola instancia de cada servicio, en un solo equipo; sin alta disponibilidad.
 - Respaldos manuales (scripts), no programados.
