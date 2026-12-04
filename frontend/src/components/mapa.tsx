@@ -8,6 +8,7 @@ import { CENTRO_CELAYA } from '../lib/geo'
 import { MapPin as nMapPin, type IconNode } from 'lucide'
 import { ESTADO_INFO, nodoCategoria, nombreCategoria } from '../lib/catalogos'
 import { haceCuanto } from '../lib/formato'
+import { ContadorApoyos } from './Apoyos'
 
 const ATRIBUCION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 const MOSAICOS = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -20,6 +21,8 @@ export interface PuntoReporte {
   descripcion: string
   fecha_creacion: string
   ubicacion: { latitud: number; longitud: number; aproximada: boolean }
+  /** "Yo también lo vi" (no viene en las coincidencias de duplicados). */
+  apoyos?: number
 }
 
 /** Convierte un ícono de Lucide (vanilla) en SVG en texto para los divIcon de Leaflet. */
@@ -150,8 +153,11 @@ export function MapaReportes({
               </div>
               <p className="mt-1 line-clamp-3 text-sm text-gris">{r.descripcion}</p>
               <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="text-xs font-medium" style={{ color: ESTADO_INFO[r.estado].color }}>
-                  {ESTADO_INFO[r.estado].etiqueta}
+                <span className="flex items-center gap-2">
+                  <span className="text-xs font-medium" style={{ color: ESTADO_INFO[r.estado].color }}>
+                    {ESTADO_INFO[r.estado].etiqueta}
+                  </span>
+                  <ContadorApoyos apoyos={r.apoyos} />
                 </span>
                 <Link to={`/reportes/${r.id_reporte}`} className="text-sm font-semibold text-urbia-700">
                   Ver reporte

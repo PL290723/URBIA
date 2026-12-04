@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api } from './client'
 import { guardarSesion, actualizarUsuario } from '../auth/almacen'
 import type {
+  ApoyoReporte,
   AuthResponse,
   CalcularPrioridadRequest,
   CalculoPrioridad,
@@ -22,6 +23,7 @@ import type {
   RegistroRequest,
   Reporte,
   ReporteDetalle,
+  ReporteEliminado,
   ReportesCercanos,
   Usuario,
   Archivo,
@@ -148,6 +150,38 @@ export function useConfirmarCategoria(idReporte: number) {
     mutationFn: (id_categoria: number) =>
       api<Clasificacion>(`${V1}/reportes/${idReporte}/categoria`, { method: 'PUT', json: { id_categoria } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: claves.reportes }),
+  })
+}
+
+/** Elimina un reporte (HU 12.2): el ciudadano los suyos, el administrador cualquiera. */
+export function useEliminarReporte(idReporte: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api<ReporteEliminado>(`${V1}/reportes/${idReporte}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      // Ya no existe: se quita del caché para no volver a pedirlo (daría 404)
+      qc.removeQueries({ queryKey: claves.detalle(idReporte) })
+      qc.removeQueries({ queryKey: claves.historial(idReporte) })
+      qc.invalidateQueries({ queryKey: ['reportes', 'listado'] })
+      qc.invalidateQueries({ queryKey: ['estadisticas'] })
+    },
+  })
+}
+
+// ------------------------------------------- "Yo también lo vi" (HU 12.1)
+/** Apoya (true) o retira el apoyo (false) de un reporte ajeno. */
+export function useApoyo(idReporte: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (apoyar: boolean) =>
+      api<ApoyoReporte>(`${V1}/reportes/${idReporte}/apoyo`, { method: apoyar ? 'POST' : 'DELETE' }),
+    onSuccess: (a) => {
+      // El detalle se actualiza al instante con el total que devolvió la API
+      qc.setQueryData<ReporteDetalle>(claves.detalle(idReporte), (d) =>
+        d ? { ...d, apoyos: a.apoyos, apoyado_por_mi: a.apoyado_por_mi } : d,
+      )
+      qc.invalidateQueries({ queryKey: ['reportes', 'listado'] })
+    },
   })
 }
 

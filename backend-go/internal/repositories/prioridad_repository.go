@@ -88,6 +88,33 @@ func (r *PrioridadRepository) Recurrencias(ctx context.Context, idBase int64, ra
 	return total, ids, rows.Err()
 }
 
+// ApoyosRecurrentes cuenta los ciudadanos que apoyaron el reporte con "Yo también lo vi"
+// (HU 12.1) y que NO están ya contados en Recurrencias por tener un reporte cercano:
+// así cada ciudadano suma una sola vez. El autor nunca cuenta.
+func (r *PrioridadRepository) ApoyosRecurrentes(ctx context.Context, idBase int64, radioM, ventanaDias int) (int, error) {
+	var n int
+	err := r.db.QueryRow(ctx, `
+		SELECT count(*)
+		FROM apoyo_reporte a
+		JOIN reporte b ON b.id_reporte = a.id_reporte
+		WHERE a.id_reporte = $1
+		  AND a.id_usuario <> b.id_usuario
+		  AND NOT EXISTS (
+		      SELECT 1
+		      FROM reporte o
+		      WHERE o.id_usuario = a.id_usuario
+		        AND o.id_reporte <> b.id_reporte
+		        AND o.id_categoria = b.id_categoria
+		        AND o.origen_categoria IS NOT NULL
+		        AND ST_DWithin(o.ubicacion::geography, b.ubicacion::geography, $2::float8)
+		        AND abs(extract(epoch FROM o.fecha_creacion - b.fecha_creacion)) <= $3::float8 * 86400
+		  )`, idBase, radioM, ventanaDias).Scan(&n)
+	if err != nil {
+		return 0, fmt.Errorf("contar apoyos recurrentes: %w", err)
+	}
+	return n, nil
+}
+
 const columnasCalculo = `
 	id_calculo_prioridad, id_reporte, id_usuario, version_formula,
 	gravedad_observable, afectacion_estimada, justificacion_afectacion,

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { Camera, Check, Image as ImageIcon, LocateFixed, MapPin, Send } from 'lucide-react'
 import { useCrearReporte } from '../api/consultas'
 import { ApiError } from '../api/client'
+import { ReportesParecidos } from '../components/Apoyos'
 import { SelectorUbicacion } from '../components/mapa'
 import { Aviso, Encabezado, MensajeError, Spinner } from '../components/ui'
 import { CATEGORIAS } from '../lib/catalogos'
@@ -224,6 +225,7 @@ export function NuevoReporte() {
         </div>
         <p className="mt-2 text-sm text-gris">Si el punto no es exacto, toca el mapa o arrastra el marcador amarillo.</p>
         {errorUbicacion && <p className="mt-2 text-sm text-red-700">{errorUbicacion}</p>}
+        <ReportesParecidos punto={listoUbicacion ? punto : null} />
       </Paso>
 
       <Paso n={3} titulo="Cuéntanos qué pasa" listo={listoDescripcion} ultimo>

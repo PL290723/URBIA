@@ -20,12 +20,14 @@ import (
 //   - autor: además ubicación exacta, foto, sugerencia de la IA e historial.
 //   - administrador: todo, incluidos autor, prioridad y detalle de la detección.
 type ConsultaReporteService struct {
-	repo *repositories.ConsultaReporteRepository
-	log  *slog.Logger
+	repo   *repositories.ConsultaReporteRepository
+	apoyos *repositories.ApoyoRepository
+	log    *slog.Logger
 }
 
-func NewConsultaReporteService(repo *repositories.ConsultaReporteRepository, log *slog.Logger) *ConsultaReporteService {
-	return &ConsultaReporteService{repo: repo, log: log}
+func NewConsultaReporteService(repo *repositories.ConsultaReporteRepository, apoyos *repositories.ApoyoRepository,
+	log *slog.Logger) *ConsultaReporteService {
+	return &ConsultaReporteService{repo: repo, apoyos: apoyos, log: log}
 }
 
 // Listar devuelve una página de reportes con los filtros pedidos.
@@ -75,7 +77,19 @@ func (s *ConsultaReporteService) Detalle(ctx context.Context, sesion auth.Sesion
 			return nil, err
 		}
 	}
-	return detalleDe(fila, vista, sesion.UsuarioID), nil
+	d := detalleDe(fila, vista, sesion.UsuarioID)
+
+	// "Yo también lo vi" (HU 12.1): solo a un ciudadano que no es el autor le
+	// interesa saber si ya lo apoyó y si todavía puede hacerlo.
+	if sesion.Rol.PuedeApoyar() && !d.EsPropio {
+		d.PuedeApoyar = dominio.EvaluarApoyo(sesion.Rol, sesion.UsuarioID, fila.IDUsuario, fila.Estado) == dominio.ApoyoPermitido
+		if s.apoyos != nil && d.Apoyos > 0 {
+			if d.ApoyadoPorMi, err = s.apoyos.ApoyadoPor(ctx, id, sesion.UsuarioID); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return d, nil
 }
 
 // Historial devuelve la secuencia de estados de un reporte (HU 07.3).
@@ -134,6 +148,7 @@ func resumenDe(f *models.FilaReporte, v dominio.Vista, idUsuario int64) models.R
 		Ubicacion:     ubicacionDe(f, v),
 		FechaCreacion: f.FechaCreacion,
 		EsPropio:      idUsuario > 0 && f.IDUsuario == idUsuario,
+		Apoyos:        f.Apoyos,
 	}
 	if v.VePrivado() && f.Foto != nil {
 		id := f.Foto.ID
@@ -155,6 +170,7 @@ func detalleDe(f *models.FilaReporte, v dominio.Vista, idUsuario int64) *models.
 		FechaCreacion:      f.FechaCreacion,
 		FechaActualizacion: f.FechaActualizacion,
 		EsPropio:           idUsuario > 0 && f.IDUsuario == idUsuario,
+		Apoyos:             f.Apoyos,
 	}
 	if !v.VePrivado() {
 		return d

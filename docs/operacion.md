@@ -48,6 +48,8 @@ Base: `http://localhost:8080` (o `http://<IP>:8080` en la red local). Especifica
 | PATCH | `/api/v1/reportes/{id}/estado` | administrador |
 | POST / GET | `/api/v1/reportes/{id}/prioridad` | administrador |
 | GET | `/api/v1/reportes/{id}/cercanos` | administrador |
+| POST, DELETE | `/api/v1/reportes/{id}/apoyo` | ciudadano (reporte ajeno y sin resolver) |
+| DELETE | `/api/v1/reportes/{id}` | autor (ciudadano) o administrador |
 | GET | `/api/v1/estadisticas` · `/api/v1/admin/usuarios` | administrador |
 | GET | `/api/v1/openapi.yaml` · `/api/v1/docs` | público |
 
